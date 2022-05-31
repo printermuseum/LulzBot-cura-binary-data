@@ -4,77 +4,44 @@ cmake_minimum_required(VERSION 2.8.12)
 
 include(GNUInstallDirs)
 
-option(BUILD_MARLIN_FIRMWARES "Build Marlin Firmware" ON)
-option(PACK_URANIUM "Pack Uranium binary files" ON)
-option(PACK_CURA_I18N "Pack Cura i18n files" ON)
+option(ENABLE_FIRMWARE_INSTALL
+    "Enable installation of firmware files" ON)
+option(ENABLE_I18N_INSTALL
+    "Enable installation of language files" ON)
+option(ENABLE_WHATSNEW_INSTALL
+    "Enable installation of What's New files" ON)
 
-# unset(PACK_FIRMWARE CACHE)
-if(DEFINED ENV{PACK_FIRMWARE})
-	set(PACK_FIRMWARE $ENV{PACK_FIRMWARE} CACHE STRING "Pack firmware for Lulzbot, Ultimaker or all" FORCE)
-else()
-	set(PACK_FIRMWARE "ultimaker" CACHE STRING "Pack firmware for Lulzbot, Ultimaker or all")
-endif()
-message(STATUS "---> Packing firmware: ${PACK_FIRMWARE}")
+if(ENABLE_I18N_INSTALL)
+    install(DIRECTORY cura/resources/i18n DESTINATION ${CMAKE_INSTALL_DATADIR}/cura/resources)
+    install(DIRECTORY uranium/resources/i18n DESTINATION ${CMAKE_INSTALL_DATADIR}/uranium/resources)
+endif(ENABLE_I18N_INSTALL)
 
-set(MARLIN_BIN_OUT_DIR "${CMAKE_SOURCE_DIR}/build-marlin/out")
-set(CURA_FIRMWARES_DIR "${CMAKE_INSTALL_DATADIR}/cura/resources/firmware")
+if(ENABLE_FIRMWARE_INSTALL)
+    install(DIRECTORY cura/resources/firmware DESTINATION ${CMAKE_INSTALL_DATADIR}/cura/resources)
+endif(ENABLE_FIRMWARE_INSTALL)
 
-if(BUILD_MARLIN_FIRMWARES)
-	add_custom_target(BuildMarlin ALL
-	DEPENDS ${MARLIN_BIN_OUT_DIR})
-
-	add_custom_command(	PRE_BUILD
-											COMMAND /bin/bash ${CMAKE_SOURCE_DIR}/build-marlin-firmwares.sh
-											WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-											OUTPUT ${MARLIN_BIN_OUT_DIR})
-
- 	if(PACK_FIRMWARE STREQUAL "lulzbot")
-		install( DIRECTORY ${MARLIN_BIN_OUT_DIR}/
-						 DESTINATION ${CURA_FIRMWARES_DIR}
-						 FILES_MATCHING PATTERN "*"
-						 REGEX ".*Ultimaker.*" EXCLUDE)
-	elseif(PACK_FIRMWARE STREQUAL "ultimaker")
-		install( DIRECTORY ${MARLIN_BIN_OUT_DIR}/
-						 DESTINATION ${CURA_FIRMWARES_DIR}
-					 	 FILES_MATCHING REGEX ".*Ultimaker.*")
-	else()
-		install( DIRECTORY ${MARLIN_BIN_OUT_DIR}/
-						 DESTINATION ${CURA_FIRMWARES_DIR})
-	endif()
-endif()
-
-# Let's clear the old dir
-add_custom_target( ClearOldDirs ALL
-	COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_INSTALL_PREFIX}/${CURA_FIRMWARES_DIR}
-	COMMENT "Removing Files from ${CMAKE_INSTALL_PREFIX}/${CURA_FIRMWARES_DIR}"
-)
-
-if(PACK_FIRMWARE STREQUAL "lulzbot")
-	install(DIRECTORY cura/resources/firmware/
-					DESTINATION ${CURA_FIRMWARES_DIR}
-					FILES_MATCHING PATTERN "*"
-					REGEX ".*Ultimaker.*" EXCLUDE)
-elseif(PACK_FIRMWARE STREQUAL "ultimaker")
-	install(DIRECTORY cura/resources/firmware/
-					DESTINATION ${CURA_FIRMWARES_DIR}
-					FILES_MATCHING REGEX ".*Ultimaker.*" )
-else()
-	install(DIRECTORY cura/resources/firmware/ DESTINATION ${CURA_FIRMWARES_DIR})
-endif()
-
-
-if(PACK_CURA_I18N)
-	install(DIRECTORY cura/resources/i18n/ DESTINATION ${CMAKE_INSTALL_DATADIR}/cura/resources/i18n)
-endif()
-
-if(PACK_URANIUM)
-	install(DIRECTORY uranium DESTINATION ${CMAKE_INSTALL_DATADIR})
+if(ENABLE_WHATSNEW_INSTALL)
+    install(FILES cura/resources/images/whats_new/0.png
+                  cura/resources/images/whats_new/1.png
+                  cura/resources/images/whats_new/2.png
+                  cura/resources/images/whats_new/3.png
+                  cura/resources/images/whats_new/4.png
+                  cura/resources/images/whats_new/0.gif
+                  cura/resources/images/whats_new/1.gif
+                  cura/resources/images/whats_new/2.gif
+                  cura/resources/images/whats_new/3.gif
+                  cura/resources/images/whats_new/4.gif
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/cura/resources/images/whats_new OPTIONAL)
+    install(FILES cura/resources/texts/whats_new/0.html
+                  cura/resources/texts/whats_new/1.html
+                  cura/resources/texts/whats_new/2.html
+                  cura/resources/texts/whats_new/3.html
+                  cura/resources/texts/whats_new/4.html
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/cura/resources/texts/whats_new OPTIONAL)
 endif()
 
 if(WIN32)
 	install(FILES windows/vcredist_x64.exe DESTINATION ".")
 	install(FILES windows/vcredist_x32.exe DESTINATION ".")
-	install(DIRECTORY windows/drivers DESTINATION ".")
+	install(DIRECTORY windows/arduino DESTINATION ".")
 endif()
-
-include(CPackConfig.cmake)
