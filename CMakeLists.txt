@@ -9,7 +9,7 @@ option(ENABLE_FIRMWARE_INSTALL
 option(ENABLE_I18N_INSTALL
     "Enable installation of language files" ON)
 option(ENABLE_WHATSNEW_INSTALL
-    "Enable installation of What's New files" ON)
+    "Enable installation of What's New files" OFF)
 
 if(ENABLE_I18N_INSTALL)
     install(DIRECTORY cura/resources/i18n DESTINATION ${CMAKE_INSTALL_DATADIR}/cura/resources)
@@ -43,5 +43,5 @@ endif()
 if(WIN32)
 	install(FILES windows/vcredist_x64.exe DESTINATION ".")
 	install(FILES windows/vcredist_x32.exe DESTINATION ".")
-	install(DIRECTORY windows/arduino DESTINATION ".")
+	install(DIRECTORY windows/drivers DESTINATION ".")
 endif()
